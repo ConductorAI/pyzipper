@@ -10,6 +10,7 @@ from Cryptodome import Random
 from .zipfile import (
     ZIP_BZIP2,
     ZIP_LZMA,
+    ZIP_ZSTANDARD,
     BadZipFile,
     BaseZipDecrypter,
     ZipFile,
@@ -219,9 +220,9 @@ class AESZipEncrypter(BaseZipEncrypter):
         # the encrypted data.
         if self.force_wz_aes_version is not None:
             return self.force_wz_aes_version
-        elif zipinfo.compress_type == ZIP_BZIP2:
-            # For bzip2, the compression already has integrity checks
-            # so CRC is not required.
+        elif zipinfo.compress_type in (ZIP_BZIP2, ZIP_ZSTANDARD):
+            # For bzip2 and zstandard, the compression already has integrity
+            # checks so CRC is not required.
             return WZ_AES_V2
         elif (
             self.conditionally_include_crc
@@ -298,6 +299,12 @@ class AESZipInfo(ZipInfo):
         extra_decoders = super().get_extra_decoders()
         extra_decoders[EXTRA_WZ_AES] = self.decode_extra_wz_aes
         return extra_decoders
+
+    def _regenerated_extra_ids(self):
+        # The WinZip AES extra field is regenerated from wz_aes_* attributes in
+        # encode_extra, so strip any copy read back from an existing entry
+        # (e.g. on append) to avoid duplicating it.
+        return super()._regenerated_extra_ids() + (EXTRA_WZ_AES,)
 
     def encode_extra(self, crc, compress_type):
         wz_aes_extra = b''
