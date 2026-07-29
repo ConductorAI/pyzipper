@@ -7,7 +7,7 @@ from random import randint, random
 
 from test.support import unlink
 from .test_zipfile import (
-    TESTFN, TESTFN2, Unseekable, get_files, requires_bz2, requires_zlib, requires_lzma,
+    TESTFN, TESTFN2, Unseekable, get_files, requires_bz2, requires_zlib, requires_lzma, requires_zstd
 )
 
 from pyzipper import zipfile
@@ -992,6 +992,15 @@ class WZAESLzmaTestsWithRandomBinaryFiles(AbstractTestsWithRandomBinaryFiles,
     pwd = b'this is a test password'
 
 
+@requires_pycrypto
+@requires_zstd
+class WZAESZstdTestsWithRandomBinaryFiles(AbstractTestsWithRandomBinaryFiles,
+                                          unittest.TestCase):
+    compression = zipfile.ZIP_ZSTANDARD
+    encryption = zipfile_aes.WZ_AES
+    pwd = b'this is a test password'
+
+
 class AbstractTestZip64InSmallFiles:
     # These tests test the ZIP64 functionality without using large files,
     # see test_zipfile64 for proper tests.
@@ -1232,6 +1241,15 @@ class Bzip2TestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
 class LzmaTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
                                 unittest.TestCase):
     compression = zipfile.ZIP_LZMA
+    encryption = zipfile_aes.WZ_AES
+    encryption_kwargs = {'nbits': 128}
+    pwd = b'this is a test password'
+
+
+@requires_zstd
+class ZstdTestZip64InSmallFiles(AbstractTestZip64InSmallFiles,
+                                unittest.TestCase):
+    compression = zipfile.ZIP_ZSTANDARD
     encryption = zipfile_aes.WZ_AES
     encryption_kwargs = {'nbits': 128}
     pwd = b'this is a test password'
