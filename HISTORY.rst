@@ -2,6 +2,11 @@
 History
 =======
 
+3.14.6 (2026-07-29)
+-------------------
+* Revendor package against Python 3.14.6 stdlib
+* Adopt new versioning scheme to match vendored python version
+
 0.4.0 (2026-05-13)
 ------------------
 * Update package to use pyproject.toml
